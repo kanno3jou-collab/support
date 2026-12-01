@@ -1,0 +1,16 @@
+{
+  "name": "support-forum-bot",
+  "version": "2.0.1",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.js",
+    "check": "node --check index.js && node --check routing.js && node --check health.js",
+    "test": "node --test routing.test.js health.test.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "discord.js": "14.27.0"
+  }
+}

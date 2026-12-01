@@ -1,0 +1,11 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const {receiptFromBot,parseDM,cooldown}=require('./routing');
+const a='123456789012345678',b='234567890123456789';
+test('旧版の運営DM・新版の受付DMと返信受付DMを識別',()=>{for(const kind of ['への返信','を受け付けました','の返信を受け付けました','の対応が終了しました'])assert.equal(receiptFromBot(`お問い合わせ${kind}（受付番号: ${a}）\n本文`),a);});
+test('任意の文章中の受付番号は使用しない',()=>assert.equal(receiptFromBot(`本文\nお問い合わせへの返信（受付番号: ${a}）`),null));
+test('返信先を指定して転送',()=>assert.deepEqual(parseDM('こんにちは',a),{id:a,body:'こんにちは'}));
+test('明示指定で転送',()=>assert.deepEqual(parseDM(`#${a} テスト`,null),{id:a,body:'テスト'}));
+test('画像のみの返信',()=>assert.deepEqual(parseDM('',a),{id:a,body:''}));
+test('受付番号が矛盾すると拒否',()=>assert.ok(parseDM(`#${b} テスト`,a).error));
+test('受付番号がない場合は推測しない',()=>assert.ok(parseDM('こんにちは',null).error));
+test('クールダウンはユーザー別',()=>{let time=100;const allow=cooldown(5000,()=>time);assert.equal(allow(a),true);assert.equal(allow(a),false);assert.equal(allow(b),true);time+=5000;assert.equal(allow(a),true);});
